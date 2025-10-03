@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Venta - Hongos Ostras</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/registro-venta.css">
+</head>
+<body>
+<!-- Header con Indicador de Conexión -->
+<header class="header">
+    <div class="header-container">
+        <div class="header-logo-section">
+            <div class="header-logo">🍄</div>
+            <div>
+                <h1 class="header-title">Hongos Ostras</h1>
+                <p class="header-subtitle">Sistema de Ventas</p>
+            </div>
+        </div>
+        
+        <!-- Indicador de Conexión -->
+        <div id="connectionIndicator" class="connection-indicator connecting" onclick="window.reintentarConexionManual()">
+            <span class="connection-icon" id="connectionIcon">⏳</span>
+            <span class="connection-status" id="connectionStatus">Conectando...</span>
+            
+            <div class="connection-details">
+                <p><strong>Estado:</strong> <span id="detailStatus">Verificando...</span></p>
+                <p><strong>Base de datos:</strong> Firebase Firestore</p>
+                <p><strong>Proyecto:</strong> <span id="detailProject">hongos-ostras</span></p>
+                <button class="retry-button" onclick="event.stopPropagation(); window.reintentarConexionManual();">
+                    🔄 Reintentar Conexión
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-link">📊 Dashboard</a>
+            <a href="registro-venta.html" class="nav-link active">➕ Registrar Venta</a>
+            <a href="gestion-ventas.html" class="nav-link">📦 Gestión Ventas</a>
+            <a href="clientes.html" class="nav-link">👥 Clientes</a>
+            <a href="informes.html" class="nav-link">📄 Informes</a>
+        </div>
+    </nav>
+
+    <main>
+        <h2 class="page-title">Registrar Nueva Venta</h2>
+
+        <div class="card">
+            <div id="ventaForm">
+                <!-- Información del Cliente -->
+                <div class="form-section">
+                    <h3 class="form-section-title">📋 Información del Cliente</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Cliente *</label>
+                        <div class="flex gap-1">
+                            <select id="clienteId" class="form-select" required style="flex: 1;">
+                                <option value="">Seleccionar cliente</option>
+                            </select>
+                            <button class="btn btn-secondary" id="btnNuevoCliente">➕ Nuevo</button>
+                        </div>
+                    </div>
+
+                    <div id="infoCliente" class="info-box" style="display: none;">
+                        <p><strong>📞 Teléfono:</strong> <span id="infoTelefono">-</span></p>
+                        <p><strong>📧 Email:</strong> <span id="infoEmail">-</span></p>
+                        <p><strong>📍 Dirección:</strong> <span id="infoDireccion">-</span></p>
+                    </div>
+                </div>
+
+                <!-- Información del Producto -->
+                <div class="form-section">
+                    <h3 class="form-section-title">🍄 Información del Producto</h3>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Hongo *</label>
+                            <select id="tipoHongo" class="form-select" required>
+                                <option value="Ostra Blanco">Ostra Blanco</option>
+                                <option value="Ostra Rosa">Ostra Rosa</option>
+                                <option value="Ostra Amarillo">Ostra Amarillo</option>
+                                <option value="Ostra Azul">Ostra Azul</option>
+                                <option value="Shiitake">Shiitake</option>
+                                <option value="Melena de León">Melena de León</option>
+                                <option value="Portobello">Portobello</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="otroHongoGroup" style="display: none;">
+                            <label class="form-label">Especificar tipo de hongo</label>
+                            <input type="text" id="otroHongo" class="form-input" placeholder="Nombre del hongo">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-3">
+                        <div class="form-group">
+                            <label class="form-label">Cantidad *</label>
+                            <input type="number" id="cantidad" class="form-input" step="0.01" placeholder="0.00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Unidad de Medida *</label>
+                            <select id="unidadMedida" class="form-select" required>
+                                <option value="libras">Libras (lbs)</option>
+                                <option value="kilogramos">Kilogramos (kg)</option>
+                                <option value="gramos">Gramos (g)</option>
+                                <option value="unidades">Unidades</option>
+                                <option value="cajas">Cajas</option>
+                                <option value="paquetes">Paquetes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Precio Unitario (Q) *</label>
+                            <input type="number" id="precioUnitario" class="form-input" step="0.01" value="15" placeholder="15.00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Calidad del Producto</label>
+                        <select id="calidad" class="form-select">
+                            <option value="Premium">Premium</option>
+                            <option value="Estándar" selected>Estándar</option>
+                            <option value="Segunda">Segunda</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Información de Pago -->
+                <div class="form-section">
+                    <h3 class="form-section-title">💰 Información de Pago</h3>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Método de Pago *</label>
+                            <select id="metodoPago" class="form-select" required>
+                                <option value="Efectivo">💵 Efectivo</option>
+                                <option value="Transferencia">🏦 Transferencia Bancaria</option>
+                                <option value="Tarjeta">💳 Tarjeta</option>
+                                <option value="Cheque">📝 Cheque</option>
+                                <option value="Otro">🔄 Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Estado de Pago *</label>
+                            <select id="estadoPago" class="form-select" required>
+                                <option value="Pagado">✅ Pagado</option>
+                                <option value="Pendiente">⏳ Pendiente</option>
+                                <option value="Parcial">📊 Pago Parcial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2" id="montoPagadoGroup" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Monto Pagado (Q)</label>
+                            <input type="number" id="montoPagado" class="form-input" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Saldo Pendiente (Q)</label>
+                            <input type="number" id="saldoPendiente" class="form-input" step="0.01" placeholder="0.00" readonly>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Descuento (Q)</label>
+                            <input type="number" id="descuento" class="form-input" step="0.01" value="0" placeholder="0.00">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Descuento</label>
+                            <select id="tipoDescuento" class="form-select">
+                                <option value="Monto">💵 Monto Fijo</option>
+                                <option value="Porcentaje">📊 Porcentaje</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Número de Factura/Recibo</label>
+                        <input type="text" id="numeroFactura" class="form-input" placeholder="Ej: F-001-2025">
+                    </div>
+                </div>
+
+                <!-- Notas Adicionales -->
+                <div class="form-section">
+                    <h3 class="form-section-title">📝 Notas y Observaciones</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notas de la Venta</label>
+                        <textarea id="notas" class="form-textarea" rows="3" placeholder="Notas, observaciones o instrucciones especiales..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Resumen de Totales -->
+                <div class="total-summary">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotalDisplay">Q0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Descuento:</span>
+                        <span id="descuentoDisplay" class="text-danger">-Q0.00</span>
+                    </div>
+                    <div class="total-row total-main">
+                        <span>TOTAL A PAGAR:</span>
+                        <span id="totalPagar">Q0.00</span>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="action-buttons">
+                    <button class="btn btn-secondary btn-large" id="btnVistaPrevia">
+                        👁️ Vista Previa
+                    </button>
+                    <button class="btn btn-primary btn-large" id="btnRegistrarVenta">
+                        ✅ Registrar Venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Vista Previa -->
+    <div class="modal-overlay" id="modalVistaPrevia">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Vista Previa de la Venta</h2>
+                <button class="modal-close" id="btnCerrarPrevia">✖</button>
+            </div>
+            
+            <div class="preview-container" id="previaContent">
+                <!-- El contenido se generará dinámicamente -->
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnCancelarPrevia">Cancelar</button>
+                <button class="btn btn-primary" id="btnConfirmarVenta">✅ Confirmar y Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Cliente -->
+    <div class="modal-overlay" id="modalCliente">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Nuevo Cliente</h2>
+                <button class="modal-close" id="btnCerrarModalCliente">✖</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Nombre Completo *</label>
+                <input type="text" id="clienteNombre" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Teléfono *</label>
+                <input type="tel" id="clienteTelefono" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="clienteEmail" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Dirección</label>
+                <textarea id="clienteDireccion" class="form-textarea" rows="2"></textarea>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn" id="btnCancelarCliente" style="flex: 1; background: #6b7280; color: white;">Cancelar</button>
+                <button class="btn btn-primary" id="btnGuardarCliente" style="flex: 1;">💾 Guardar Cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>© 2025 Hongos Ostras - Sistema de Ventas</p>
+        <p style="font-size: 0.85rem; opacity: 0.6;">Cultivando calidad, cosechando confianza</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script type="module" src="js/registro-venta.js"></script>
+</body>
+</html>

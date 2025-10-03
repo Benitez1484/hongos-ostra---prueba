@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hongos Ostras</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <!-- Header Global -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-logo-section">
+                <div class="header-logo">🍄</div>
+                <div>
+                    <h1 class="header-title">Hongos Ostras</h1>
+                    <p class="header-subtitle">Sistema de Ventas</p>
+                </div>
+            </div>
+            
+            <!-- Indicador de Conexión -->
+            <div id="connectionIndicator" class="connection-indicator connecting" onclick="window.reintentarConexionManual()">
+                <span class="connection-icon" id="connectionIcon">⏳</span>
+                <span class="connection-status" id="connectionStatus">Conectando...</span>
+                
+                <div class="connection-details">
+                    <p><strong>Estado:</strong> <span id="detailStatus">Verificando...</span></p>
+                    <p><strong>Base de datos:</strong> Firebase Firestore</p>
+                    <p><strong>Proyecto:</strong> <span id="detailProject">hongos-ostras</span></p>
+                    <button class="retry-button" onclick="event.stopPropagation(); window.reintentarConexionManual();">
+                        🔄 Reintentar Conexión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-link active">
+                📊 Dashboard
+            </a>
+            <a href="registro-venta.html" class="nav-link">
+                ➕ Registrar Venta
+            </a>
+            <a href="gestion-ventas.html" class="nav-link">
+                📦 Gestión Ventas
+            </a>
+            <a href="clientes.html" class="nav-link">
+                👥 Clientes
+            </a>
+            <a href="informes.html" class="nav-link">
+                📄 Informes
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <h2 class="page-title">Bienvenido al Sistema de Ventas</h2>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsContainer">
+            <div class="stat-card stat-success">
+                <div class="stat-content">
+                    <div>
+                        <p class="stat-label">Total Ventas</p>
+                        <p class="stat-value" id="totalVentas">Q0.00</p>
+                    </div>
+                    <div class="stat-icon">💰</div>
+                </div>
+            </div>
+            
+            <div class="stat-card stat-info">
+                <div class="stat-content">
+                    <div>
+                        <p class="stat-label">Número de Ventas</p>
+                        <p class="stat-value" id="numeroVentas">0</p>
+                    </div>
+                    <div class="stat-icon">📄</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-warning">
+                <div class="stat-content">
+                    <div>
+                        <p class="stat-label">Cantidad Total Vendida</p>
+                        <p class="stat-value" id="cantidadTotal">0.00</p>
+                    </div>
+                    <div class="stat-icon">📈</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-purple">
+                <div class="stat-content">
+                    <div>
+                        <p class="stat-label">Promedio por Venta</p>
+                        <p class="stat-value" id="promedioVenta">Q0.00</p>
+                    </div>
+                    <div class="stat-icon">💵</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="card mt-2">
+            <h3>Últimas Ventas</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Hongo</th>
+                            <th>Cantidad</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentSalesTable">
+                        <tr>
+                            <td colspan="4" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 Hongos Ostras - Sistema de Ventas</p>
+        <p style="font-size: 0.85rem; opacity: 0.6;">Cultivando calidad, cosechando confianza</p>
+    </footer>
+
+    <script type="module" src="js/index.js"></script>
+</body>
+</html>

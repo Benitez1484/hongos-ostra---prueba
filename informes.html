@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes - Hongos Ostras</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/informes.css">
+</head>
+<body>
+<!-- Header con Indicador de Conexión -->
+<header class="header">
+    <div class="header-container">
+        <div class="header-logo-section">
+            <div class="header-logo">🍄</div>
+            <div>
+                <h1 class="header-title">Hongos Ostras</h1>
+                <p class="header-subtitle">Sistema de Ventas</p>
+            </div>
+        </div>
+        
+        <!-- Indicador de Conexión -->
+        <div id="connectionIndicator" class="connection-indicator connecting" onclick="window.reintentarConexionManual()">
+            <span class="connection-icon" id="connectionIcon">⏳</span>
+            <span class="connection-status" id="connectionStatus">Conectando...</span>
+            
+            <div class="connection-details">
+                <p><strong>Estado:</strong> <span id="detailStatus">Verificando...</span></p>
+                <p><strong>Base de datos:</strong> Firebase Firestore</p>
+                <p><strong>Proyecto:</strong> <span id="detailProject">hongos-ostras</span></p>
+                <button class="retry-button" onclick="event.stopPropagation(); window.reintentarConexionManual();">
+                    🔄 Reintentar Conexión
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-link">📊 Dashboard</a>
+            <a href="registro-venta.html" class="nav-link">➕ Registrar Venta</a>
+            <a href="gestion-ventas.html" class="nav-link">📦 Gestión Ventas</a>
+            <a href="clientes.html" class="nav-link">👥 Clientes</a>
+            <a href="informes.html" class="nav-link active">📄 Informes</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Informes y Reportes</h2>
+                <p class="page-subtitle">Análisis detallado de ventas y métricas del negocio</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="btnExportar">📥 Exportar</button>
+            </div>
+        </div>
+
+        <!-- Resumen General -->
+        <div class="card stats-card">
+            <h3>📊 Resumen General</h3>
+            <div class="summary-grid">
+                <div class="summary-card gradient-success">
+                    <div class="summary-icon">💰</div>
+                    <div class="summary-content">
+                        <p class="summary-label">Total Ingresos</p>
+                        <p class="summary-value" id="totalIngresos">Q0.00</p>
+                        <p class="summary-detail">Ingresos totales registrados</p>
+                    </div>
+                </div>
+                <div class="summary-card gradient-info">
+                    <div class="summary-icon">📈</div>
+                    <div class="summary-content">
+                        <p class="summary-label">Total Ventas</p>
+                        <p class="summary-value" id="totalVentas">0</p>
+                        <p class="summary-detail">Transacciones completadas</p>
+                    </div>
+                </div>
+                <div class="summary-card gradient-warning">
+                    <div class="summary-icon">⚖️</div>
+                    <div class="summary-content">
+                        <p class="summary-label">Total Vendido</p>
+                        <p class="summary-value" id="cantidadTotal">0</p>
+                        <p class="summary-detail">Cantidad total en todas las unidades</p>
+                    </div>
+                </div>
+                <div class="summary-card gradient-purple">
+                    <div class="summary-icon">👥</div>
+                    <div class="summary-content">
+                        <p class="summary-label">Clientes</p>
+                        <p class="summary-value" id="totalClientes">0</p>
+                        <p class="summary-detail">Clientes registrados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métricas Adicionales -->
+        <div class="grid grid-2">
+            <div class="card metrics-card">
+                <h3>💵 Métricas de Pago</h3>
+                <div class="metrics-list">
+                    <div class="metric-item">
+                        <span class="metric-label">Pagos Completados</span>
+                        <span class="metric-value success" id="pagosPagados">Q0.00</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Pagos Pendientes</span>
+                        <span class="metric-value warning" id="pagosPendientes">Q0.00</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Pagos Parciales</span>
+                        <span class="metric-value info" id="pagosParciales">Q0.00</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Ticket Promedio</span>
+                        <span class="metric-value" id="ticketPromedio">Q0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card metrics-card">
+                <h3>🍄 Métricas de Producto</h3>
+                <div class="metrics-list">
+                    <div class="metric-item">
+                        <span class="metric-label">Producto Más Vendido</span>
+                        <span class="metric-value" id="productoTop">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Calidad Más Vendida</span>
+                        <span class="metric-value" id="calidadTop">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Unidad Más Usada</span>
+                        <span class="metric-value" id="unidadTop">-</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Precio Promedio</span>
+                        <span class="metric-value" id="precioPromedio">Q0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ventas por Tipo de Hongo -->
+        <div class="card mb-2">
+            <h3>🍄 Análisis Detallado por Tipo de Hongo</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Cantidad Total</th>
+                            <th>Unidad</th>
+                            <th>Nº Ventas</th>
+                            <th>Ingreso Total</th>
+                            <th>Precio Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasPorHongoTable">
+                        <tr>
+                            <td colspan="6" class="text-center">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ventas por Método de Pago -->
+        <div class="card">
+            <h3>💳 Ventas por Método de Pago</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Nº Transacciones</th>
+                            <th>Total</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasPorMetodoTable">
+                        <tr>
+                            <td colspan="4" class="text-center">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Ventas por Calidad -->
+        <div class="card">
+            <h3>⭐ Ventas por Calidad del Producto</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Calidad</th>
+                            <th>Cantidad Vendida</th>
+                            <th>Nº Ventas</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasPorCalidadTable">
+                        <tr>
+                            <td colspan="4" class="text-center">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historial Completo de Ventas -->
+        <div class="card">
+            <div class="card-header-actions">
+                <h3>📋 Historial Completo de Ventas</h3>
+                <input type="search" id="searchVentas" class="search-input" placeholder="🔍 Buscar en ventas...">
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Hongo</th>
+                            <th>Cantidad</th>
+                            <th>Calidad</th>
+                            <th>Método Pago</th>
+                            <th>Estado</th>
+                            <th>Subtotal</th>
+                            <th>Descuento</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historialVentasTable">
+                        <tr>
+                            <td colspan="10" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 Hongos Ostras - Sistema de Ventas</p>
+        <p>Cultivando calidad, cosechando confianza 🍄</p>
+    </footer>
+
+    <script type="module" src="js/informes.js"></script>
+</body>
+</html>

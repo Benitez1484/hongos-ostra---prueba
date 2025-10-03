@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Ventas - Hongos Ostras</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/gestion-ventas.css">
+</head>
+<body>
+<!-- Header con Indicador de Conexión -->
+<header class="header">
+    <div class="header-container">
+        <div class="header-logo-section">
+            <div class="header-logo">🍄</div>
+            <div>
+                <h1 class="header-title">Hongos Ostras</h1>
+                <p class="header-subtitle">Sistema de Ventas</p>
+            </div>
+        </div>
+        
+        <!-- Indicador de Conexión -->
+        <div id="connectionIndicator" class="connection-indicator connecting" onclick="window.reintentarConexionManual()">
+            <span class="connection-icon" id="connectionIcon">⏳</span>
+            <span class="connection-status" id="connectionStatus">Conectando...</span>
+            
+            <div class="connection-details">
+                <p><strong>Estado:</strong> <span id="detailStatus">Verificando...</span></p>
+                <p><strong>Base de datos:</strong> Firebase Firestore</p>
+                <p><strong>Proyecto:</strong> <span id="detailProject">hongos-ostras</span></p>
+                <button class="retry-button" onclick="event.stopPropagation(); window.reintentarConexionManual();">
+                    🔄 Reintentar Conexión
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <!-- Navegación -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-link">📊 Dashboard</a>
+            <a href="registro-venta.html" class="nav-link">➕ Nueva Venta</a>
+            <a href="gestion-ventas.html" class="nav-link active">📦 Gestión Ventas</a>
+            <a href="clientes.html" class="nav-link">👥 Clientes</a>
+            <a href="informes.html" class="nav-link">📄 Informes</a>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main>
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Gestión de Ventas</h2>
+                <p class="page-subtitle">Administra, edita y elimina ventas registradas</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="window.location.href='registro-venta.html'">
+                    ➕ Nueva Venta
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros y Búsqueda -->
+        <div class="card filters-card">
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label>🔍 Buscar</label>
+                    <input type="search" id="searchInput" class="form-input" placeholder="Cliente, hongo, método...">
+                </div>
+                <div class="filter-group">
+                    <label>📅 Desde</label>
+                    <input type="date" id="fechaDesde" class="form-input">
+                </div>
+                <div class="filter-group">
+                    <label>📅 Hasta</label>
+                    <input type="date" id="fechaHasta" class="form-input">
+                </div>
+                <div class="filter-group">
+                    <label>💳 Estado</label>
+                    <select id="estadoFiltro" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Pagado">Pagado</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Parcial">Parcial</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-secondary" id="btnFiltrar">🔍 Filtrar</button>
+                    <button class="btn" id="btnLimpiar" style="background: #6b7280; color: white;">🔄 Limpiar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Ventas -->
+        <div class="card">
+            <div class="table-header">
+                <h3>📋 Todas las Ventas (<span id="totalVentas">0</span>)</h3>
+                <div class="table-actions">
+                    <button class="btn btn-secondary btn-sm" id="btnExportar">📥 Exportar</button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasTable">
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Ver Detalles -->
+    <div class="modal-overlay" id="modalDetalles">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>👁️ Detalles de la Venta</h2>
+                <button class="modal-close" onclick="cerrarModal('modalDetalles')">✖</button>
+            </div>
+            
+            <div id="detallesContent" class="details-content">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modalDetalles')">Cerrar</button>
+                <button class="btn btn-success" id="btnGenerarRecibo" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    📄 Generar Recibo
+                </button>
+                <button class="btn btn-primary" id="btnEditarDesdeDetalle">✏️ Editar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Venta -->
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>✏️ Editar Venta</h2>
+                <button class="modal-close" onclick="cerrarModal('modalEditar')">✖</button>
+            </div>
+            
+            <div class="edit-form" id="editForm">
+                <input type="hidden" id="editVentaId">
+                
+                <!-- Cliente -->
+                <div class="form-section">
+                    <h3 class="form-section-title">📋 Información del Cliente</h3>
+                    <div class="form-group">
+                        <label class="form-label">Cliente *</label>
+                        <select id="editClienteId" class="form-select" disabled>
+                            <option value="">Cargando clientes...</option>
+                        </select>
+                        <p style="font-size: 0.85rem; color: var(--color-text-light); margin-top: 0.5rem;">
+                            ℹ️ Cliente original: <strong id="clienteOriginal"></strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Producto -->
+                <div class="form-section">
+                    <h3 class="form-section-title">🍄 Información del Producto</h3>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Hongo *</label>
+                            <input type="text" id="editTipoHongo" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Calidad</label>
+                            <select id="editCalidad" class="form-select">
+                                <option value="Premium">Premium</option>
+                                <option value="Estándar">Estándar</option>
+                                <option value="Segunda">Segunda</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-3">
+                        <div class="form-group">
+                            <label class="form-label">Cantidad *</label>
+                            <input type="number" id="editCantidad" class="form-input" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Unidad</label>
+                            <select id="editUnidadMedida" class="form-select">
+                                <option value="libras">Libras</option>
+                                <option value="kilogramos">Kilogramos</option>
+                                <option value="gramos">Gramos</option>
+                                <option value="unidades">Unidades</option>
+                                <option value="cajas">Cajas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Precio Unitario (Q) *</label>
+                            <input type="number" id="editPrecioUnitario" class="form-input" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pago -->
+                <div class="form-section">
+                    <h3 class="form-section-title">💰 Información de Pago</h3>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Método de Pago</label>
+                            <select id="editMetodoPago" class="form-select">
+                                <option value="Efectivo">💵 Efectivo</option>
+                                <option value="Transferencia">🏦 Transferencia</option>
+                                <option value="Tarjeta">💳 Tarjeta</option>
+                                <option value="Cheque">📝 Cheque</option>
+                                <option value="Otro">🔄 Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estado de Pago</label>
+                            <select id="editEstadoPago" class="form-select">
+                                <option value="Pagado">✅ Pagado</option>
+                                <option value="Pendiente">⏳ Pendiente</option>
+                                <option value="Parcial">📊 Parcial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Descuento (Q)</label>
+                            <input type="number" id="editDescuento" class="form-input" step="0.01" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notas -->
+                <div class="form-section">
+                    <h3 class="form-section-title">📝 Notas</h3>
+                    <div class="form-group">
+                        <textarea id="editNotas" class="form-textarea" rows="3" placeholder="Notas adicionales..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Resumen -->
+                <div class="total-summary">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="editSubtotalDisplay">Q0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Descuento:</span>
+                        <span id="editDescuentoDisplay" class="text-danger">-Q0.00</span>
+                    </div>
+                    <div class="total-row total-main">
+                        <span>TOTAL:</span>
+                        <span id="editTotalDisplay">Q0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn" onclick="cerrarModal('modalEditar')" style="background: #6b7280; color: white;">
+                    Cancelar
+                </button>
+                <button class="btn btn-primary" id="btnGuardarEdicion">
+                    💾 Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 Hongos Ostras - Sistema de Ventas</p>
+        <p>Cultivando calidad, cosechando confianza 🍄</p>
+    </footer>
+
+    <!-- Librería jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script type="module" src="js/gestion-ventas.js"></script>
+</body>
+</html>
